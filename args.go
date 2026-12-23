@@ -210,6 +210,9 @@ func (a *ArgumentsBase[T, C, VC]) Usage() string {
 	case a.Max: // Min == Max
 		return strings.TrimSuffix(strings.Repeat(a.Name+" ", a.Min), " ")
 	default:
+		if a.Min > 1 && (a.Max == -1 || a.Max > a.Min) {
+			return strings.Repeat(a.Name+" ", a.Min) + "[" + a.Name + " ...]"
+		}
 		usageFormat = "%[1]s [%[1]s ...]"
 	}
 	return fmt.Sprintf(usageFormat, a.Name)
