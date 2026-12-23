@@ -298,6 +298,10 @@ func completionNames(flag Flag, lastArg string) []string {
 			}
 		}
 		if name == "" {
+			// A short flag like -v can still have a long inverse, --no-v.
+			if isInverse {
+				return []string{bif.inversePrefix() + bif.Name}
+			}
 			return nil
 		}
 	}
