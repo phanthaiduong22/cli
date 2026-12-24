@@ -211,7 +211,18 @@ func (ms *mapSource) Lookup(name string) (any, bool) {
 		case map[string]any:
 			node, ok = m[section]
 		default:
-			return nil, false
+			// Typed sections such as map[string]int also support dotted
+			// lookups. Read just this entry without copying the section.
+			rv := reflect.ValueOf(node)
+			if rv.Kind() != reflect.Map || rv.Type().Key().Kind() != reflect.String {
+				return nil, false
+			}
+			entry := rv.MapIndex(reflect.ValueOf(section).Convert(rv.Type().Key()))
+			if !entry.IsValid() {
+				return nil, false
+			}
+			node = entry.Interface()
+			continue
 		}
 		if !ok {
 			return nil, false
