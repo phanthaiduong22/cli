@@ -1,0 +1,45 @@
+name: Verify regression
+on:
+  push:
+    branches: [verify/nil-completion]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          ref: d21a11297e3e302a543757b8ee7da398e36b9d83
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version: stable
+          cache: false
+      - name: Check revision and formatting
+        run: |
+          go version
+          git log -1 --format='%H %an <%ae> %cn <%ce>'
+          test "$(git rev-parse HEAD)" = "d21a11297e3e302a543757b8ee7da398e36b9d83"
+          test "$(git rev-parse HEAD^)" = "473575bf7f279eb557b8abfde93e3876ef1b0c73"
+          test -z "$(gofmt -l help.go help_test.go)"
+      - name: Reproduce on the original code with the new test
+        run: |
+          git restore --source=HEAD^ -- help.go
+          if go test -count=1 -v -run '^TestDefaultCompleteWithFlagsNilCommand$' . > "$RUNNER_TEMP/before.log" 2>&1; then
+            cat "$RUNNER_TEMP/before.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/before.log"
+          grep -F -- '--- FAIL: TestDefaultCompleteWithFlagsNilCommand' "$RUNNER_TEMP/before.log"
+          git restore -- help.go
+          git diff --exit-code
+      - name: Verify the fix
+        run: |
+          go test -count=1 -v -run '^TestDefaultCompleteWithFlagsNilCommand$' .
+          go vet .
+          go test -count=1 -tags urfave_cli_no_template ./...
+      - name: Run the suite with the race detector
+        run: go test -race -count=1 ./...
