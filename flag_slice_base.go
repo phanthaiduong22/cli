@@ -139,7 +139,7 @@ func (i *SliceBase[T, C, VC]) String() string {
 		toString = cv.ToString
 	}
 	for _, s := range *i.slice {
-		defaultVals = append(defaultVals, toString(s))
+		defaultVals = append(defaultVals, formatDefaultElement(s, toString))
 	}
 	return strings.Join(defaultVals, ", ")
 }

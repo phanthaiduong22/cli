@@ -148,7 +148,7 @@ func (i MapBase[T, C, VC]) ToString(t map[string]T) string {
 		toString = cv.ToString
 	}
 	for _, k := range sortedKeys(t) {
-		defaultVals = append(defaultVals, k+i.multiValueConfig.mapKeyValueSeparator()+toString(t[k]))
+		defaultVals = append(defaultVals, k+i.multiValueConfig.mapKeyValueSeparator()+formatDefaultElement(t[k], toString))
 	}
 	return strings.Join(defaultVals, ", ")
 }

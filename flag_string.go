@@ -29,6 +29,15 @@ func (s stringValue) Create(val string, p *string, c StringConfig) Value {
 	}
 }
 
+// An empty scalar default is omitted, but an empty collection element
+// needs quotes to distinguish it from a missing element.
+func formatDefaultElement[T any](v T, format func(T) string) string {
+	if s, ok := any(v).(string); ok && s == "" {
+		return `""`
+	}
+	return format(v)
+}
+
 func (s stringValue) ToString(val string) string {
 	s.destination = &val
 	return s.String()
