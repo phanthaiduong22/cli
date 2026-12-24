@@ -602,6 +602,18 @@ func TestArgsUsage(t *testing.T) {
 			expected: "ia ia [ia ...]",
 		},
 		{
+			name:     "one or two",
+			min:      1,
+			max:      2,
+			expected: "ia [ia]",
+		},
+		{
+			name:     "two or three",
+			min:      2,
+			max:      3,
+			expected: "ia ia [ia]",
+		},
+		{
 			name:     "three to five",
 			min:      3,
 			max:      5,
