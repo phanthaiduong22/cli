@@ -1,0 +1,44 @@
+name: Verify regression
+on:
+  push:
+    branches: [verify/restore-ext-error]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          ref: 960d1b0bad0c0fce967184a2cf03d5bbd6a29c59
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version: stable
+          cache: false
+      - name: Check revision and formatting
+        run: |
+          go version
+          git log -1 --format='%H %an <%ae> %cn <%ce>'
+          test "$(git rev-parse HEAD)" = "960d1b0bad0c0fce967184a2cf03d5bbd6a29c59"
+          test "$(git rev-parse HEAD^)" = "e06d4b2c03a042383be0f085b903d042e58f6f04"
+          test -z "$(gofmt -l flag_ext.go flag_ext_test.go)"
+      - name: Reproduce on the original code with the new test
+        run: |
+          git restore --source=HEAD^ -- flag_ext.go
+          if go test -count=1 -v -run '^TestExtFlagInvalidIntKeepsProgramValue$' . > "$RUNNER_TEMP/before.log" 2>&1; then
+            cat "$RUNNER_TEMP/before.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/before.log"
+          grep -F -- '--- FAIL: TestExtFlagInvalidIntKeepsProgramValue' "$RUNNER_TEMP/before.log"
+          git restore -- flag_ext.go
+          git diff --exit-code
+      - name: Verify the fix
+        run: |
+          go test -count=1 -v -run '^TestExtFlagInvalidIntKeepsProgramValue$' .
+          go vet .
+      - name: Run the suite with the race detector
+        run: go test -race -count=1 ./...
