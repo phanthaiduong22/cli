@@ -146,7 +146,19 @@ func (i *SliceBase[T, C, VC]) String() string {
 
 // Serialize allows SliceBase to fulfill Serializer
 func (i *SliceBase[T, C, VC]) Serialize() string {
-	jsonBytes, _ := json.Marshal(i.slice)
+	jsonBytes, err := json.Marshal(i.slice)
+	if err != nil {
+		// JSON numbers cannot represent NaN or infinities. Set also accepts
+		// quoted values through the element parser.
+		switch reflect.TypeFor[T]().Kind() {
+		case reflect.Float32, reflect.Float64:
+			values := make([]string, len(*i.slice))
+			for idx, v := range *i.slice {
+				values[idx] = fmt.Sprint(v)
+			}
+			jsonBytes, _ = json.Marshal(values)
+		}
+	}
 	return fmt.Sprintf("%s%s", slPfx(), string(jsonBytes))
 }
 

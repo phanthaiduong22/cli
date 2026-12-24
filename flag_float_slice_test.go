@@ -2,11 +2,29 @@ package cli
 
 import (
 	"io"
+	"math"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestFloatSliceSerializeNonFinite(t *testing.T) {
+	src := NewFloat64Slice(1.25, math.NaN(), math.Inf(1), math.Inf(-1))
+	dst := NewFloat64Slice()
+	require.NoError(t, dst.Set(src.Serialize()))
+	got := dst.Value()
+	require.Len(t, got, 4)
+	assert.Equal(t, 1.25, got[0])
+	assert.True(t, math.IsNaN(got[1]))
+	assert.True(t, math.IsInf(got[2], 1))
+	assert.True(t, math.IsInf(got[3], -1))
+
+	f32 := NewFloat32Slice(0.1, float32(math.Inf(1)))
+	out := NewFloat32Slice()
+	require.NoError(t, out.Set(f32.Serialize()))
+	assert.Equal(t, f32.Value(), out.Value())
+}
 
 func TestCommand_FloatSlice(t *testing.T) {
 	tests := []struct {
