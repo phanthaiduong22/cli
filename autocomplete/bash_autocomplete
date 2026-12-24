@@ -16,10 +16,22 @@ __%[1]s_build_completion_request() {
     rest="${rest#*"${word}"}"
   done
 
+  # Bash replaces only the part after a word break. Match the full command
+  # but keep its already typed namespace out of the request and the reply.
+  local last=$((${#words_before_cursor[@]} - 1))
+  if (( last > 0 )) && [[ "${rest}" == "${current_word}"* && "${rest}" != [[:space:]]* ]]; then
+    local prev="${words_before_cursor[last]}"
+    if [[ "${prev}" != -* && "${prev}" != : && ( "${prev}" == *: || "${current_word}" == : ) ]]; then
+      cur="${prev}${current_word}"
+      current_word="${cur}"
+      typed_prefix="${cur%%:*}:"
+      unset 'words_before_cursor[last]'
+    fi
+  fi
   if [[ "${current_word}" == "-"* ]]; then
-    printf '%%s %%s --generate-shell-completion' "${words_before_cursor[*]}" "${current_word}"
+    printf -v request_comp '%%s %%s --generate-shell-completion' "${words_before_cursor[*]}" "${current_word}"
   else
-    printf '%%s --generate-shell-completion' "${words_before_cursor[*]}"
+    printf -v request_comp '%%s --generate-shell-completion' "${words_before_cursor[*]}"
   fi
 }
 
@@ -29,7 +41,7 @@ __%[1]s_bash_autocomplete() {
   if [[ "${words[0]}" != "source" ]]; then
     local cur opts
     local cword="${COMP_CWORD}"
-    local request_comp
+    local request_comp typed_prefix=""
 
     COMPREPLY=()
     cur="${words[$cword]}"
@@ -39,7 +51,7 @@ __%[1]s_bash_autocomplete() {
       cur="${cur#*=}"
     fi
 
-    request_comp="$(__%[1]s_build_completion_request)"
+    __%[1]s_build_completion_request
     opts=$(eval "${request_comp}" 2>/dev/null)
 
     # Completion output lines use "token:description" format. Walk them once, keeping only
@@ -79,6 +91,7 @@ __%[1]s_bash_autocomplete() {
         continue
       fi
 
+      token="${token#"${typed_prefix}"}"
       matches+=("${token}")
       descriptions+=("${description}")
       (( ${#token} > longest )) && longest=${#token}

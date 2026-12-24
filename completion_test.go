@@ -330,8 +330,8 @@ func TestCompletionBashOmitsPositionalTokenFromDynamicCompletion(t *testing.T) {
 	r.NoError(err)
 
 	r.Contains(output, `if [[ "${current_word}" == "-"* ]]; then`)
-	r.Contains(output, `printf '%s %s --generate-shell-completion' "${words_before_cursor[*]}" "${current_word}"`)
-	r.Contains(output, `printf '%s --generate-shell-completion' "${words_before_cursor[*]}"`)
+	r.Contains(output, `printf -v request_comp '%s %s --generate-shell-completion' "${words_before_cursor[*]}" "${current_word}"`)
+	r.Contains(output, `printf -v request_comp '%s --generate-shell-completion' "${words_before_cursor[*]}"`)
 }
 
 func TestCompletionBashDoesNotExpandCandidates(t *testing.T) {
@@ -408,6 +408,38 @@ printf '%s\n' "${COMPREPLY[@]}"
 	r.Equal("--verbose\nport\nport\n", string(out))
 }
 
+func TestCompletionBashCommandColon(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("bash completion is not tested on Windows")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("bash not found")
+	}
+	script, err := shellCompletions["bash"](&Command{}, "app")
+	require.NoError(t, err)
+
+	cmd := exec.Command(bash, "--noprofile", "--norc", "-c", `
+eval "$1"
+app() {
+  [[ "$*" == --generate-shell-completion ]] || return 1
+  printf '%s\n' 'db\:migrate:run' 'db\:seed:seed' 'other\:migrate:other'
+}
+COMP_LINE='app db:' COMP_WORDS=(app db :) COMP_CWORD=2
+__app_bash_autocomplete
+printf '<%s>' "${COMPREPLY[@]}"
+COMP_LINE='app db:m' COMP_WORDS=(app db : m) COMP_CWORD=3
+__app_bash_autocomplete
+printf '<%s>' "${COMPREPLY[@]}"
+COMP_LINE='app db:m' COMP_WORDS=(app db:m) COMP_CWORD=1
+__app_bash_autocomplete
+printf '<%s>' "${COMPREPLY[@]}"
+`, "bash", script)
+	out, err := cmd.CombinedOutput()
+	require.NoError(t, err, string(out))
+	require.Equal(t, "<migrate><seed><migrate><db:migrate>", string(out))
+}
+
 func TestCompletionBashJoinsWordsSplitByBash(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("bash completion is not tested on Windows")
@@ -427,6 +459,8 @@ func TestCompletionBashJoinsWordsSplitByBash(t *testing.T) {
 		{"app --config localhost:80 server ", "app --config localhost : 80 server ''", "<--config><localhost:80><server>"},
 		{"app --url=http://me@lo:80 server ", "app --url = http : //me @ lo : 80 server ''", "<--url=http://me@lo:80><server>"},
 		{"app db:migrate ", "app db : migrate ''", "<db:migrate>"},
+		{"app db :m", "app db : m", "<db><:>"},
+		{"app db: m", "app db : m", "<db:>"},
 		{"app x=:y ", "app x =: y ''", "<x=:y>"},
 		{`app --config="a b" `, `app --config = '"a b"' ''`, "<--config=a b>"},
 		{"app --config= app.yml ", "app --config = app.yml ''", "<--config=><app.yml>"},
