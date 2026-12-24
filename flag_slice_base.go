@@ -139,6 +139,12 @@ func (i *SliceBase[T, C, VC]) String() string {
 		toString = cv.ToString
 	}
 	for _, s := range *i.slice {
+		// An empty string is omitted as a scalar default, but it still
+		// occupies a position in a string slice.
+		if _, ok := any(v).(stringValue); ok && any(s) == "" {
+			defaultVals = append(defaultVals, `""`)
+			continue
+		}
 		defaultVals = append(defaultVals, toString(s))
 	}
 	return strings.Join(defaultVals, ", ")
