@@ -315,7 +315,7 @@ func completionNames(flag Flag, lastArg string) []string {
 
 // isCompleteFlag reports whether arg is a flag that needs nothing more: one
 // that takes no value, or one given its value after "=".
-func isCompleteFlag(arg string, flags []Flag) bool {
+func isCompleteFlag(arg string, flags []Flag, allowGroup bool) bool {
 	name, _, hasValue := strings.Cut(strings.TrimLeft(arg, "-"), "=")
 	for _, flag := range flags {
 		if !slices.Contains(flag.Names(), name) {
@@ -327,7 +327,20 @@ func isCompleteFlag(arg string, flags []Flag) bool {
 		docFlag, ok := flag.(DocGenerationFlag)
 		return ok && !docFlag.TakesValue()
 	}
-	return false
+	// As in parseFlags, an exact name takes precedence over a group.
+	if !allowGroup || utf8.RuneCountInString(name) < 2 {
+		return false
+	}
+	for i, r := range name {
+		part := string(r)
+		if hasValue && i+len(part) == len(name) {
+			part += "="
+		}
+		if !isCompleteFlag(part, flags, false) {
+			return false
+		}
+	}
+	return true
 }
 
 func DefaultCompleteWithFlags(ctx context.Context, cmd *Command) {
@@ -375,7 +388,7 @@ func DefaultCompleteWithFlags(ctx context.Context, cmd *Command) {
 		// or one before the cursor, as in "app --debug <TAB>". The bash, zsh and
 		// fish scripts keep only the suggestions that match the word being typed,
 		// so after a complete flag, suggest the subcommands too.
-		if !isCompleteFlag(lastArg, flags) {
+		if !isCompleteFlag(lastArg, flags, cmd.useShortOptionHandling()) {
 			return
 		}
 	}
