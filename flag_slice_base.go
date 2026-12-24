@@ -102,8 +102,7 @@ func (i *SliceBase[T, C, VC]) Set(value string) error {
 	// it makes sense only for string slice flags which have
 	// an option to not trim spaces. So by default we trim spaces
 	// otherwise we let the underlying value type handle it.
-	var t T
-	if reflect.TypeOf(t).Kind() == reflect.String {
+	if reflect.TypeFor[T]().Kind() == reflect.String {
 		trimSpace = false
 	}
 
