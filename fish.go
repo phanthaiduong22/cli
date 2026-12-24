@@ -128,13 +128,19 @@ func prepareFishFlags(binary string, owner *Command) []string {
 			}
 		}
 	}
+	// Each child has its own rules for the flags it inherits. Leaving the
+	// parent's rules active there also suggests local and shadowed flags.
+	condition := fishFlagHelper(binary, owner)
+	if len(owner.Commands) > 0 {
+		condition = fishSubcommandHelper(binary, owner, owner.Commands)
+	}
 	completions := []string{}
 	for _, f := range flags {
 		completion := &strings.Builder{}
 		fmt.Fprintf(completion,
 			"complete -c %s -n '%s'",
 			binary,
-			fishFlagHelper(binary, owner),
+			condition,
 		)
 
 		fishAddFileFlag(f, completion)

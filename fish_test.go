@@ -131,6 +131,22 @@ func TestFishCompletionTakesFileForAllFlagTypes(t *testing.T) {
 	assert.Contains(t, res, "'__fish_greet_no_subcommand' -f -l dry-run")
 }
 
+func TestFishCompletionNestedLocalFlag(t *testing.T) {
+	cmd := &Command{
+		Name: "app",
+		Commands: []*Command{{
+			Name:     "remote",
+			Flags:    []Flag{&BoolFlag{Name: "brief", Local: true}},
+			Commands: []*Command{{Name: "show", Aliases: []string{"s"}}},
+		}},
+	}
+
+	res, err := cmd.ToFishCompletion()
+	require.NoError(t, err)
+	assert.Contains(t, res, "complete -c app -n '__fish_seen_subcommand_from remote; and not __fish_seen_subcommand_from show s help h' -f -l brief\n")
+	assert.Equal(t, 1, strings.Count(res, " -l brief"))
+}
+
 func TestFishCompletionPersistentFlags(t *testing.T) {
 	cmd := &Command{
 		Name: "greet",
@@ -154,14 +170,14 @@ func TestFishCompletionPersistentFlags(t *testing.T) {
 	require.NoError(t, err)
 
 	// a subcommand accepts the persistent flags of its ancestors
-	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub' -f -l verbose\n")
-	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub; and __fish_seen_subcommand_from deep' -f -l verbose\n")
-	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub; and __fish_seen_subcommand_from deep' -f -l name -r -d 'sub name'\n")
+	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub; and not __fish_seen_subcommand_from deep help h' -f -l verbose\n")
+	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub; and __fish_seen_subcommand_from deep; and not __fish_seen_subcommand_from help h' -f -l verbose\n")
+	assert.Contains(t, res, "complete -c greet -n '__fish_seen_subcommand_from sub; and __fish_seen_subcommand_from deep; and not __fish_seen_subcommand_from help h' -f -l name -r -d 'sub name'\n")
 	// but not a local flag, or the root's flag that the subcommand redefines
-	assert.NotContains(t, res, "__fish_seen_subcommand_from sub' -f -l dry-run")
-	assert.Equal(t, 1, strings.Count(res, "__fish_seen_subcommand_from sub' -f -l name"))
+	assert.NotContains(t, res, "__fish_seen_subcommand_from sub; and not __fish_seen_subcommand_from deep help h' -f -l dry-run")
+	assert.Equal(t, 1, strings.Count(res, "__fish_seen_subcommand_from sub; and not __fish_seen_subcommand_from deep help h' -f -l name"))
 	// nor a root flag after a subcommand that skips flag parsing
-	assert.NotContains(t, res, "__fish_seen_subcommand_from exec' -f -l verbose")
+	assert.NotContains(t, res, "__fish_seen_subcommand_from exec; and not __fish_seen_subcommand_from help h' -f -l verbose")
 }
 
 func TestFishCompletionUsesFirstLineOfUsage(t *testing.T) {
