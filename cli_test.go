@@ -57,6 +57,11 @@ func TestTracing(t *testing.T) {
 
 	tracef("foothing")
 
+	_, err = (&IntArg{Name: "count"}).Parse([]string{"42"})
+	require.NoError(t, err)
+	_, err = (&StringArgs{Name: "files", Max: -1}).Parse([]string{"a", "b"})
+	require.NoError(t, err)
+
 	cmd := buildMinimalTestCommand()
 	cmd.Version = "1.0.0"
 	assert.NoError(t, cmd.Run(buildTestContext(t), []string{"app", "--version"}))
@@ -72,4 +77,9 @@ func TestTracing(t *testing.T) {
 	assert.NotContains(t, string(b), "something")
 	assert.Contains(t, string(b), "shortOptionHandling=false")
 	assert.NotContains(t, string(b), "shortOptionHandling=%!")
+	assert.Contains(t, string(b), `calling arg "count" parse with args ["42"]`)
+	assert.Contains(t, string(b), `set arg "count" to 42`)
+	assert.Contains(t, string(b), `calling arg "files" parse with args ["a" "b"]`)
+	assert.Contains(t, string(b), `attempting arg "files" parse`)
+	assert.Contains(t, string(b), `set arg "files" to b`)
 }
