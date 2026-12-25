@@ -245,6 +245,7 @@ func TestGenericFlagWithBoolValue(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			assert.False(t, f.TakesValue())
+			assert.True(t, f.IsBoolFlag())
 			assert.Equal(t, "--flag\tlog more", f.String())
 
 			cmd := &Command{Flags: []Flag{f}, Action: noop}

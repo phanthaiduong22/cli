@@ -517,6 +517,9 @@ func (f *FlagBase[T, C, VC]) IsLocal() bool {
 
 // IsBoolFlag returns whether the flag doesn't need to accept args
 func (f *FlagBase[T, C, VC]) IsBoolFlag() bool {
+	if f.value == nil {
+		return !f.TakesValue()
+	}
 	bf, ok := f.value.(boolFlag)
 	return ok && bf.IsBoolFlag()
 }
