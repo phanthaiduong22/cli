@@ -102,6 +102,15 @@ func TestBoolWithInverseFlagInversePrefix(t *testing.T) {
 	assert.EqualError(t, err, "flag provided but not defined: -no-env")
 }
 
+func TestBoolWithInverseFlagDefaultInversePrefix(t *testing.T) {
+	fl := &BoolWithInverseFlag{Name: "env"}
+	assert.Equal(t, []string{"env", "no-env"}, fl.Names())
+	assert.Empty(t, fl.InversePrefix)
+
+	swap(t, &DefaultInverseBoolPrefix, "without-")
+	assert.Equal(t, []string{"env", "without-env"}, fl.Names())
+}
+
 func TestBoolWithInverseFlagBothSet(t *testing.T) {
 	tests := []struct {
 		name         string
