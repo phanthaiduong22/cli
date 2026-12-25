@@ -126,6 +126,9 @@ func (f *FlagBase[T, C, V]) TypeName() string {
 	if ty == nil {
 		return ""
 	}
+	if ty.Kind() == reflect.Pointer {
+		ty = ty.Elem()
+	}
 	// convert the typename to generic type
 	convertToGenericType := func(name string) string {
 		switch name {
