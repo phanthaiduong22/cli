@@ -1,0 +1,30 @@
+name: Verify regression
+on:
+  push:
+    branches: [verify/no-completion-names]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          ref: 5c090453be70aa93e9a252bea937a52a559a1cd5
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
+        with:
+          go-version: stable
+          cache: false
+      - run: |
+          test -z "$(gofmt -l no_completion_names_test.go)"
+          git restore --source=HEAD^ -- help.go
+          if go test -count=1 -run '^TestCompletionWithoutNames$' ./ > "$RUNNER_TEMP/before" 2>&1; then exit 1; fi
+          cat "$RUNNER_TEMP/before"
+          grep -F -- '--- FAIL: TestCompletionWithoutNames' "$RUNNER_TEMP/before"
+          git restore -- help.go
+          go test -count=1 -run '^TestCompletionWithoutNames$' ./
+          go vet ./
+          go test -race -count=1 ./...
