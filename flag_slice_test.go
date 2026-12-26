@@ -157,7 +157,13 @@ func testSliceFlag[T, C any, VC ValueCreator[T, C]](
 	})
 
 	t.Run("standalone value", func(t *testing.T) {
-		assert.Nil(t, new(SliceBase[T, C, VC]).Value())
+		zero := new(SliceBase[T, C, VC])
+		assert.Nil(t, zero.Value())
+		assert.Equal(t, []T(nil), zero.Get())
+		assert.Empty(t, zero.String())
+		require.NoError(t, zero.Set(textAB))
+		assert.Equal(t, []T{a, b}, zero.Get())
+
 		assert.Nil(t, newSlice().Value())
 
 		value := newSlice(b)
