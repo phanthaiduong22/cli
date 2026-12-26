@@ -497,7 +497,7 @@ func printDeprecationWarnings(cmdChain []*Command) {
 			}
 			if df, ok := fl.(DeprecatedFlag); ok && df.GetDeprecated() != "" {
 				warned[fl] = struct{}{}
-				name := fl.Names()[0]
+				name := firstName(fl)
 				fmt.Fprintf(w, "Flag %s%s has been deprecated, %s\n", prefixFor(name), name, df.GetDeprecated())
 			}
 		}

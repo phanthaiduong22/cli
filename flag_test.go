@@ -412,6 +412,13 @@ func TestFlagsByName(t *testing.T) {
 	assert.Equal(t, []string{"a0", "b1", "b2"}, names)
 }
 
+func TestFlagsByNameWithoutNames(t *testing.T) {
+	nameless := &namelessFlag{}
+	flags := FlagsByName{&StringFlag{Name: "a"}, nameless, &StringFlag{Name: "b"}}
+	sort.Sort(flags)
+	assert.Same(t, nameless, flags[0])
+}
+
 func TestHasFlag(t *testing.T) {
 	f := &StringFlag{Name: "flag"}
 	flags := []Flag{&StringFlag{Name: "other"}, f}

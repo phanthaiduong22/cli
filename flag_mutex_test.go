@@ -104,6 +104,23 @@ func TestMutuallyExclusiveFlagsZeroValue(t *testing.T) {
 	mustRun(t, &Command{MutuallyExclusiveFlags: []MutuallyExclusiveFlags{{}}, Action: noop})
 }
 
+func TestMutuallyExclusiveFlagsWithoutNames(t *testing.T) {
+	t.Setenv("APP_NAMELESS", "a")
+	cmd := &Command{
+		MutuallyExclusiveFlags: []MutuallyExclusiveFlags{{
+			Flags: [][]Flag{
+				{&namelessFlag{StringFlag{Sources: EnvVars("APP_NAMELESS")}}},
+				{&StringFlag{Name: "file"}},
+			},
+		}},
+		Action: noop,
+	}
+
+	mustRun(t, cmd)
+	_, err := run(t, cmd, "--file", "a")
+	assert.EqualError(t, err, "option  cannot be set along with option file")
+}
+
 // The command that runs reports the error, as it does for a missing required
 // flag, wherever the flags are on the command line.
 func TestMutuallyExclusiveFlagsOnUsageError(t *testing.T) {

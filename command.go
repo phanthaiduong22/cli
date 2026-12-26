@@ -239,7 +239,7 @@ func (cmd *Command) resolveHelpFlag() Flag {
 	if cmd.helpFlag != nil {
 		return cmd.helpFlag
 	}
-	if HelpFlag == nil {
+	if HelpFlag == nil || len(HelpFlag.Names()) == 0 {
 		return nil
 	}
 	// A user flag that took the name of the help flag, such as
@@ -569,7 +569,7 @@ func (cmd *Command) lookupAppliedFlag(name string) Flag {
 
 func (cmd *Command) checkRequiredFlag(f Flag) (bool, string) {
 	if rf, ok := f.(RequiredFlag); ok && rf.IsRequired() {
-		flagName := f.Names()[0]
+		flagName := firstName(f)
 		if !f.IsSet() {
 			return false, flagName
 		}
