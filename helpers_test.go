@@ -112,3 +112,8 @@ func (f *stubFlag) PostParse() error         { return nil }
 func (f *stubFlag) Set(string, string) error { return nil }
 func (f *stubFlag) Names() []string          { return []string{f.name} }
 func (f *stubFlag) IsSet() bool              { return false }
+
+// namelessFlag is a custom flag without names. Only its Sources can set it.
+type namelessFlag struct{ StringFlag }
+
+func (*namelessFlag) Names() []string { return nil }

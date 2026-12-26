@@ -467,6 +467,7 @@ func TestCommandRequiredFlags(t *testing.T) {
 	two := &StringFlag{Name: "two", Required: true}
 	names := &StringSliceFlag{Name: "names", Aliases: []string{"N", "n"}, Required: true}
 	optional := &StringFlag{Name: "optional", Sources: EnvVars("APP_OPTIONAL")}
+	nameless := &namelessFlag{StringFlag{Required: true, Sources: EnvVars("APP_NAMELESS")}}
 
 	tests := []struct {
 		name    string
@@ -510,6 +511,8 @@ func TestCommandRequiredFlags(t *testing.T) {
 			flags:   []Flag{&StringFlag{Name: "n", Required: true}},
 			wantErr: `Required flag "n" not set`,
 		},
+		{name: "custom flag without names missing", flags: []Flag{nameless}, wantErr: `Required flag "" not set`},
+		{name: "custom flag without names given in the environment", flags: []Flag{nameless}, env: "APP_NAMELESS"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

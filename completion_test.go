@@ -112,6 +112,11 @@ func TestCompletionSuggestsFlags(t *testing.T) {
 	}
 }
 
+func TestCompletionWithoutNames(t *testing.T) {
+	cmd := &Command{HideHelp: true, Flags: []Flag{&namelessFlag{}, &StringFlag{Name: "config"}}}
+	assert.Equal(t, "--config\n", tabComplete(t, cmd, "--con"))
+}
+
 func TestCompletionMutuallyExclusiveFlags(t *testing.T) {
 	cmd := &Command{
 		MutuallyExclusiveFlags: []MutuallyExclusiveFlags{{

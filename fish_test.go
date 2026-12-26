@@ -118,6 +118,11 @@ func TestFishCompletionFlags(t *testing.T) {
 	}
 }
 
+func TestFishCompletionFlagWithoutNames(t *testing.T) {
+	cmd := &Command{Name: "greet", Flags: []Flag{&namelessFlag{StringFlag{Usage: "api token"}}}}
+	assert.Empty(t, fishCompletions(t, cmd))
+}
+
 func TestFishCompletionCommands(t *testing.T) {
 	cmd := &Command{
 		Name: "greet",

@@ -131,6 +131,11 @@ func prepareFishFlags(binary string, owner *Command) []string {
 	}
 	completions := []string{}
 	for _, f := range flags {
+		// Without an option, the rule would apply to the arguments.
+		if len(f.Names()) == 0 {
+			continue
+		}
+
 		completion := &strings.Builder{}
 		fmt.Fprintf(completion,
 			"complete -c %s -n '%s'",

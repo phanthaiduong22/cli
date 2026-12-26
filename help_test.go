@@ -263,6 +263,11 @@ func TestHelpFlagNil(t *testing.T) {
 	assert.EqualError(t, err, "flag provided but not defined: -h")
 }
 
+func TestHelpFlagWithoutNames(t *testing.T) {
+	swap(t, &HelpFlag, Flag(&namelessFlag{}))
+	assert.Empty(t, mustRun(t, &Command{HideHelp: true, Action: noop}))
+}
+
 func TestHelpFlagCustomAlias(t *testing.T) {
 	swap(t, &HelpFlag, Flag(&BoolFlag{Name: "help", Aliases: []string{"x"}}))
 	var human bool

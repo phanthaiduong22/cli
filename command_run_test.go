@@ -1423,6 +1423,18 @@ func TestRunDeprecatedStillWorks(t *testing.T) {
 		"Flag --old-flag has been deprecated, use --new-flag\n", errOut.String())
 }
 
+func TestRunDeprecatedFlagWithoutNames(t *testing.T) {
+	t.Setenv("APP_NAMELESS", "a")
+
+	var errOut bytes.Buffer
+	mustRun(t, &Command{
+		ErrWriter: &errOut,
+		Flags:     []Flag{&namelessFlag{StringFlag{Sources: EnvVars("APP_NAMELESS"), Deprecated: "use --new-flag"}}},
+		Action:    noop,
+	})
+	assert.Contains(t, errOut.String(), "has been deprecated, use --new-flag\n")
+}
+
 func TestRunAgain(t *testing.T) {
 	cmd := &Command{
 		Flags: []Flag{
