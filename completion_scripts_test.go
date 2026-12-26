@@ -264,7 +264,7 @@ func TestCompletionZsh(t *testing.T) {
 	const app = `#!/bin/sh
 printf '<%s>' "$@" >&3
 if [ "$1" = --bad ]; then echo failed >&2; fi
-echo build
+printf '%s\n' "${suggestion-build}"
 `
 	require.NoError(t, os.WriteFile(filepath.Join(home, "app"), []byte(app), 0o755))
 
@@ -309,6 +309,20 @@ _app
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want+"<--generate-shell-completion>build", run(t, tt.current, tt.words))
+		})
+	}
+
+	// _describe removes a backslash that is not escaped.
+	suggestions := []struct{ name, suggestion, want string }{
+		{name: "backslashes in the usage", suggestion: `--path:match \d+ then C:\tmp\`, want: `--path:match \\d+ then C:\\tmp\\`},
+		{name: "backslash before a colon in the usage", suggestion: `--path:not \: here`, want: `--path:not \\: here`},
+		{name: "colon in the name", suggestion: `db\:dir:use C:\tmp`, want: `db\:dir:use C:\\tmp`},
+		{name: "colons in the name without a usage", suggestion: `db\:dir\:list`, want: `db\:dir\:list`},
+	}
+	for _, tt := range suggestions {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("suggestion", tt.suggestion)
+			assert.Equal(t, "<--generate-shell-completion>"+tt.want, run(t, 2, []string{"app", ""}))
 		})
 	}
 
