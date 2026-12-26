@@ -171,6 +171,7 @@ func TestMapFlagValueString(t *testing.T) {
 func TestMapFlagZeroValue(t *testing.T) {
 	value := new(MapBase[float64, NoConfig, floatValue[float64]])
 	assert.Equal(t, map[string]float64{}, value.Value())
+	assert.Equal(t, map[string]float64{}, value.Get())
 	assert.Equal(t, "map[string]float64{}", value.String())
 }
 
