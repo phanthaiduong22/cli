@@ -106,6 +106,7 @@ func TestFishCompletionFlags(t *testing.T) {
 		// https://fishshell.com/docs/current/language.html
 		{name: "backslashes in the usage", flag: &StringFlag{Name: "path", Usage: `match \d+ then C:\tmp\`}, want: `-f -l path -r -d 'match \\d+ then C:\\tmp\\'`},
 		{name: "usage of several lines", flag: &StringFlag{Name: "out", Usage: "write to FILE\r\nor - for stdout"}, want: "-f -l out -r -d 'write to FILE'"},
+		{name: "usage with a placeholder", flag: &StringFlag{Name: "config", Usage: "load configuration from `FILE`"}, want: "-f -l config -r -d 'load configuration from FILE'"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
