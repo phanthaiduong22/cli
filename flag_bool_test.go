@@ -6,6 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestBoolFlagBeforeParse(t *testing.T) {
+	f := &BoolFlag{Name: "flag"}
+	assert.True(t, f.IsBoolFlag())
+	assert.False(t, f.TakesValue())
+}
+
 func TestBoolFlagCount(t *testing.T) {
 	types := []struct {
 		name string
