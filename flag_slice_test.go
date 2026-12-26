@@ -161,6 +161,9 @@ func testSliceFlag[T, C any, VC ValueCreator[T, C]](
 		assert.Nil(t, zero.Value())
 		assert.Equal(t, []T(nil), zero.Get())
 		assert.Empty(t, zero.String())
+		require.NoError(t, zero.Set(textAB))
+		assert.Equal(t, []T{a, b}, zero.Get())
+
 		assert.Nil(t, newSlice().Value())
 
 		value := newSlice(b)

@@ -49,6 +49,12 @@ func (i *SliceBase[T, C, VC]) setMultiValueParsingConfig(c multiValueParsingConf
 
 // Set parses the value and appends it to the list of values
 func (i *SliceBase[T, C, VC]) Set(value string) error {
+	if i.slice == nil {
+		// The zero value has no destination or element parser yet.
+		empty := NewSliceBase[T, C, VC]()
+		i.slice, i.value = empty.slice, empty.value
+	}
+
 	if s, ok := strings.CutPrefix(value, slPfx()); ok {
 		// encoding/json marshals []uint8 as a base64 string. Arrays from
 		// value sources still need the element parser below.

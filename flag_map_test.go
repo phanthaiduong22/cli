@@ -173,6 +173,11 @@ func TestMapFlagZeroValue(t *testing.T) {
 	assert.Equal(t, map[string]float64{}, value.Value())
 	assert.Equal(t, map[string]float64{}, value.Get())
 	assert.Equal(t, "map[string]float64{}", value.String())
+
+	require.Error(t, value.Set("a=value"))
+	assert.Equal(t, map[string]float64{}, value.Get())
+	require.NoError(t, value.Set("a=1.5"))
+	assert.Equal(t, map[string]float64{"a": 1.5}, value.Get())
 }
 
 func TestMapFlagElementError(t *testing.T) {
